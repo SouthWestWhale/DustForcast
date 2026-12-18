@@ -1,0 +1,3 @@
+# Preserve exact bytes for the audit and the reader files copied into the ZIP.
+/reports/**/*.csv -text
+/alignment/* text eol=lf

@@ -1,0 +1,36 @@
+# Local configuration, caches and credentials
+/local/
+/.packages/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.netrc
+_netrc
+rclone.conf
+credentials*.json
+*.pem
+*.key
+
+# Observation archive and generated output
+/observations/
+/releases/
+/coverage.csv
+/hourly.csv
+/stations.csv
+/examples/*.png
+*.log
+*.zip
+*.hdf
+*.nc
+
+# Keep only the frozen coverage tables used by alignment.windows()
+/reports/*
+!/reports/2026-12-15/
+/reports/2026-12-15/*
+!/reports/2026-12-15/daily.csv
+!/reports/2026-12-15/orbits.csv
+!/reports/2026-12-15/station_coverage.csv
+!/reports/2026-12-15/station_gaps.csv

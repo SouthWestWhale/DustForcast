@@ -1,0 +1,5 @@
+# Rebuilding the aligned release also uses the frozen audit environment.
+-r requirements-audit.txt
+h5py==3.16.0
+requests==2.33.1
+sgp4==2.27

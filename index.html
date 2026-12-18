@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DustForcast · Satellite monitor</title>
+<link rel="stylesheet" href="web/style.css">
+<script src="local/status.js"></script><script src="web/borders.js"></script>
+<script defer src="web/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#monitor"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="#104d42"/><path d="M4 18Q18 20 30 8M6 25Q22 24 31 15M11 30Q24 28 29 23" stroke="#a7f6c7" stroke-width="2"/><circle cx="29" cy="5" r="4" fill="#f08a38"/></svg>DustForcast</a>
+<nav><a href="#monitor">Monitor</a><a href="#stations">Stations</a><a href="#guide">Data guide</a></nav>
+<button id="drive" class="soft"><span data-icon="cloud"></span><span id="driveText">Google Drive</span></button>
+</div></header>
+<main class="wrap">
+<p id="missing">Load the first observations with <code>py collect.py</code>, then refresh this page.</p>
+<div id="alert" hidden></div>
+<section id="monitor" hidden>
+<div class="heading"><div><div class="kicker">KMITL &nbsp; / &nbsp; THAILAND</div><h1>Satellite monitor</h1></div>
+<div class="actions"><span id="updated"></span><a class="button" href="hourly.csv" download><span data-icon="download"></span>Export CSV</a></div></div>
+<div class="grid">
+<article class="card viewer">
+<div class="row tool"><div class="switch" id="layers"><button data-layer="aod">Aerosol</button><button data-layer="color">True color</button><button data-layer="b13">Infrared</button></div>
+<select id="region" aria-label="Map region"><option value="bkk">Bangkok · KMITL</option><option value="th">Thailand</option><option value="north">Chiang Mai</option></select></div>
+<div id="map">
+<canvas id="surface" aria-label="Satellite image with regional boundaries, city labels and KMITL position"></canvas>
+<div id="caption"></div>
+<div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Recenter" data-icon="fit"></button></div>
+<div id="unavailable" hidden></div>
+<div id="legend"><strong>Aerosol optical depth</strong><div class="ramp"></div><div class="labels"><span>0</span><span>0.2</span><span>0.4</span><span>0.6</span><span>0.8+</span></div></div>
+<a id="original" target="_blank" rel="noopener" title="Open original image" data-icon="expand"></a>
+</div>
+<div class="timeline"><div class="row"><div class="rail"><button id="prev" aria-label="Previous observation" data-icon="prev"></button><button id="play" aria-label="Play timeline" data-icon="play"></button><button id="next" aria-label="Next observation" data-icon="next"></button></div>
+<input id="seek" type="range" min="0" value="0" aria-label="Observation timeline"><input type="date" aria-label="Observation date" id="date"><span id="frameTime"></span></div>
+<div class="row foot"><span id="attribution"></span><span id="count"></span></div></div>
+</article>
+<aside>
+<article class="card ground">
+<div class="row"><h2>Ground station</h2><span class="tag">Air4Thai</span></div>
+<select id="site" aria-label="Hourly PM2.5 station"></select>
+<div class="row baseline"><div><div class="label">Hourly PM2.5</div><span class="metric" id="pm"></span> <span class="unit">µg/m³</span></div><span id="change"></span></div>
+<div class="chart"><svg id="trend" role="img" aria-label="Last 24 hours of PM2.5" viewBox="0 0 330 88" preserveAspectRatio="none"></svg><output id="hover" hidden></output></div>
+<div id="ticks" class="labels"></div>
+<div class="foot row"><span id="pmTime"></span><a href="#stations">All stations <span aria-hidden="true">↗</span></a></div>
+</article>
+<article class="card wind"><div class="row"><h2>Wind at KMITL</h2><span class="tag">Model · 10 m</span></div>
+<div class="row"><div><div><span id="speed" class="metric"></span> <span class="unit">m/s</span></div><p id="direction"></p></div>
+<svg class="compass" viewBox="-54 -54 108 108"><circle r="39" fill="#e2f3e9" stroke="#abcec1"/><circle r="34" fill="none" stroke="#78a697" stroke-width="4" stroke-dasharray="1 5.67"/><text y="-44">N</text><text x="48" y="3">E</text><text y="51">S</text><text x="-48" y="3">W</text><g id="needle"><path d="M0 -28L9 10L0 5L-9 10Z" fill="#106552"/><path d="M0 7L6 10L0 25L-6 10Z" fill="#86b7a1"/></g></svg></div>
+<div id="weatherTime" class="foot"></div></article>
+</aside></div>
+<div class="subhead row"><div><h2>Receiver passes</h2><p>KMITL, Bangkok &nbsp;·&nbsp; METEOR / MSU-MR &nbsp;·&nbsp; Dataset time in ICT</p></div><a href="https://thailand.wxbunka.com/archive.html" target="_blank" rel="noopener">WxBunka archive ↗</a></div>
+<div id="passes"></div>
+</section>
+<section id="stations" hidden><div class="heading"><div><div class="kicker">AIR4THAI &nbsp; / &nbsp; THAILAND</div><h1>Station network</h1></div><input id="search" type="search" placeholder="Search station, ID or area" aria-label="Search stations"></div>
+<p>The latest Air4Thai AQI summary has its own averaging window. Use the hourly CSV for time-matched research. All times are ICT.</p>
+<article class="card table"><table><thead><tr><th>Station</th><th>Area</th><th>PM2.5 (µg/m³)</th><th>Reported</th></tr></thead><tbody id="results"></tbody></table></article></section>
+<section id="guide" hidden><div class="heading"><div><div class="kicker">METHODS &nbsp; / &nbsp; SOURCES</div><h1>Data guide</h1></div><a class="button" href="coverage.csv" download>Coverage CSV</a></div>
+<article class="card notes">
+<h2>Read the layers</h2>
+<p><b>Aerosol</b> overlays the <a href="https://gibs.earthdata.nasa.gov/legends/MODIS_VIIRS_AOD_H.png">NASA MAIAC color scale</a> on a subdued VIIRS scene for the same day. Orange and red indicate greater light extinction through the atmospheric column. Uncolored areas have no displayed retrieval. Clouds, water and processing gaps can all cause missing data. Colors cannot identify mineral dust or determine surface PM2.5.</p>
+<p><b>True color</b> shows the NOAA-20 VIIRS daytime composite from <a href="https://worldview.earthdata.nasa.gov/">NASA Worldview / GIBS</a>. Black areas can be missing swaths. Both NASA layers use daily UTC product dates. A daily mosaic can include multiple overpass times.</p>
+<p><b>Infrared</b> shows Band 13 imagery from <a href="https://www.jma.go.jp/bosai/map.html#contents=himawari">JMA Himawari</a>. The collector joins four tiles. Brighter areas generally indicate colder cloud tops. The display contains no calibrated temperature values. Drag the map to pan, use the controls to zoom, and press play to compare observations.</p>
+<p>Boundaries use <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The KMITL marker is an approximate campus reference. The local METEOR passes below the map are independent receiver views. Inspect original composites and quality details before interpreting a plume.</p>
+<h2>Compare time and place</h2>
+<p>The side panels always show the latest collected hours, independently of map playback. Ground readings come from <a href="https://air4thai.pcd.go.th/webV3/#/History">PCD Air4Thai</a>. The wind arrow points downwind. Wind at 10 m from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0) describes a model grid cell near KMITL. It can differ from transport aloft.</p>
+<p><a href="hourly.csv" download>Hourly CSV</a> joins six station series in µg/m³ to model data by ICT hour. Image links use the corresponding UTC date, which changes at 07:00 ICT. These daily images are for navigation only. Blank values are missing. <a href="coverage.csv" download>Coverage CSV</a> measures the drawn area in the full map rectangle, including neighboring countries and ocean.</p>
+<p>The <a href="AUDIT.md">15 December 2026 audit</a> explains which measurements were available in time for forecasting. See <a href="reports/2026-12-15/daily.csv" download>daily science coverage</a> for usable cells in the Bangkok grid.</p>
+<h2>Collection and storage</h2><p id="storage"></p>
+<p>Open <a href="README.md">README.md</a> for operations or <a href="PLAN.md">PLAN.md</a> for the research plan. <a href="https://www.wxbunka.com/en/eisei/">Contest information ↗</a></p>
+</article></section>
+<footer>DustForcast &nbsp; / &nbsp; Research monitor<span>ICT &nbsp; UTC+7</span></footer>
+</main>
+<dialog id="detail"><div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+</body></html>
